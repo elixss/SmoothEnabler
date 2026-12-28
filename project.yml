@@ -1,0 +1,57 @@
+name: SmoothEnabler
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    ARCHS: arm64e
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_DEBUG_DYLIB: NO
+targets:
+  SmoothEnabler:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+        excludes:
+          - terminus/resources/**
+          - terminus/LICENSE.txt
+          - terminus/remote/PROVENANCE.md
+          - "**/*.inc"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ejaeger.smoothenabler
+        CODE_SIGN_ENTITLEMENTS: SmoothEnabler.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Bridge/Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SmoothEnabler
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+        # CADisableMinimumFrameDurationOnPhone is left out on purpose: the
+        # frame rate test shows whether SmoothEnabler lifted that limit.
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/Sources/terminus/krw
+          - $(SRCROOT)/Sources/terminus/kaslr
+          - $(SRCROOT)/Sources/terminus/kpf
+          - $(SRCROOT)/Sources/terminus/third_party/libgrabkernel2/include
+          - $(SRCROOT)/Sources/terminus/third_party/partial/include
+        OTHER_LDFLAGS:
+          - -Wl,-no_compact_unwind
+          - -Wl,-sectcreate,__HWX,__read,$(SRCROOT)/Sources/terminus/resources/read_template.hwx
+          - -Wl,-sectcreate,__HWX,__read_h12,$(SRCROOT)/Sources/terminus/resources/read_h12_template.hwx
+          - -Wl,-sectcreate,__HWX,__write_max,$(SRCROOT)/Sources/terminus/resources/write_max_template.hwx
+          - -Wl,-sectcreate,__HWX,__write_exact6,$(SRCROOT)/Sources/terminus/resources/write_exact6_template.hwx
+          - -Wl,-sectcreate,__HWX,__zero,$(SRCROOT)/Sources/terminus/resources/zero_template.hwx
+          - -Wl,-sectcreate,__HWX,__zero_h12,$(SRCROOT)/Sources/terminus/resources/zero_h12_template.hwx
+          - -Wl,-sectcreate,__HWX,__zero_h18,$(SRCROOT)/Sources/terminus/resources/zero_h18_template.hwx
+          - -lcompression
+          - -lz
+schemes:
+  SmoothEnabler:
+    build:
+      targets:
+        SmoothEnabler: all
